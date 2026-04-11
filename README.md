@@ -1,10 +1,21 @@
 # car
 
-flutter config --enable-web
-flutter run -d web-server --web-hostname 0.0.0.0 --web-port 28080
-
 基于 Flutter Web 的车端可视化控制台，用于连接 ROS2 节点
 `/home/apollo/disk/ros2/src/car/car/recv_prompt.py` 暴露的 HTTP API。
+
+## 打包并通过 Python 静态部署（28000 端口）
+
+在项目根目录执行：
+
+```bash
+flutter config --enable-web
+flutter pub get
+flutter build web
+cd build/web
+python -m http.server 28000
+```
+
+启动后访问：`http://127.0.0.1:28000`
 
 ## 功能
 

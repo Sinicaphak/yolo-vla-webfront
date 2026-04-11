@@ -82,6 +82,8 @@ class _CarDashboardPageState extends State<CarDashboardPage> {
                                     const SizedBox(height: 12),
                                     SizedBox(height: 320, child: _buildWaypointCard(vm)),
                                     const SizedBox(height: 12),
+                                    _buildQwenResultCard(vm.state),
+                                    const SizedBox(height: 12),
                                     SizedBox(height: 300, child: _buildPromptHistoryCard(vm)),
                                   ],
                                 );
@@ -96,7 +98,13 @@ class _CarDashboardPageState extends State<CarDashboardPage> {
                                   const SizedBox(width: 14),
                                   Expanded(
                                     flex: 3,
-                                    child: _buildPromptHistoryCard(vm),
+                                    child: Column(
+                                      children: <Widget>[
+                                        _buildQwenResultCard(vm.state),
+                                        const SizedBox(height: 12),
+                                        Expanded(child: _buildPromptHistoryCard(vm)),
+                                      ],
+                                    ),
                                   ),
                                 ],
                               );
@@ -495,6 +503,109 @@ class _CarDashboardPageState extends State<CarDashboardPage> {
             ),
         ],
       ),
+    );
+  }
+
+  Widget _buildQwenResultCard(CarState state) {
+    final qwen = state.qwenResult;
+    final confidenceText = qwen.qwenConfidence == null
+        ? '-'
+        : qwen.qwenConfidence!.toStringAsFixed(3);
+    final complexText = qwen.qwenComplex == null
+        ? '-'
+        : (qwen.qwenComplex! ? 'true' : 'false');
+
+    return Container(
+      width: double.infinity,
+      decoration: _panelDecoration(),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const Expanded(
+                child: Text(
+                  'Qwen Result',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                ),
+              ),
+              if (qwen.hasError)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFB42318).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(100),
+                    border: Border.all(color: const Color(0xFFB42318).withValues(alpha: 0.35)),
+                  ),
+                  child: const Text(
+                    'error',
+                    style: TextStyle(
+                      color: Color(0xFFB42318),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'qwen_complex: $complexText | qwen_confidence: $confidenceText',
+            style: const TextStyle(fontSize: 12, color: Color(0xFF54616B), fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 10),
+          _buildLabeledBlock(
+            title: 'Qwen Answer',
+            text: qwen.qwenAnswer,
+            emptyHint: 'No qwen answer yet.',
+          ),
+          if (qwen.hasError) ...<Widget>[
+            const SizedBox(height: 10),
+            _buildLabeledBlock(
+              title: 'Error',
+              text: qwen.qwenError,
+              emptyHint: '-',
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLabeledBlock({
+    required String title,
+    required String text,
+    required String emptyHint,
+  }) {
+    final content = text.trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          title,
+          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF2D3A43)),
+        ),
+        const SizedBox(height: 4),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF6F8FA),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: const Color(0xFFE1E5E8)),
+          ),
+          child: SelectableText(
+            content.isEmpty ? emptyHint : content,
+            style: TextStyle(
+              fontSize: 12.5,
+              height: 1.4,
+              color: content.isEmpty ? const Color(0xFF7A8893) : const Color(0xFF24323B),
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
